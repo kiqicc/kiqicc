@@ -21,23 +21,23 @@ jobs:
           plugin_isocalendar: ${{ secrets.METRICS_TOKEN && 'yes' || 'no' }}
           plugin_isocalendar_duration: full-year
           config_timezone: Asia/Shanghai
-          config_order: introduction, base.header, base.repositories, base.activity+community, isocalendar, habits, lines
+          config_order: introduction, base.header, base.repositories, base.activity+community, isocalendar, habits
           plugin_introduction: yes
           # PushEvent no longer supplies payload.commits required by habits.
           plugin_habits: no
           plugin_habits_charts: yes
           plugin_habits_facts: yes
-          plugin_lines: ${{ secrets.METRICS_TOKEN && 'yes' || 'no' }}
+
       - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
         with:
           user: kiqicc
           token: ${{ secrets.METRICS_TOKEN || github.token }}
           filename: repositories.svg
           base: ""
-          config_order: achievements, followup, isocalendar, notable, languages, topics
+          config_order: achievements, followup, isocalendar, notable, languages, lines, topics
           plugin_isocalendar: ${{ secrets.METRICS_TOKEN && 'no' || 'yes' }}
           plugin_isocalendar_duration: full-year
-          plugin_achievements: ${{ secrets.METRICS_TOKEN && 'yes' || 'no' }}
+          plugin_achievements: no
           plugin_achievements_display: compact
           plugin_followup: yes
           plugin_followup_sections: user
@@ -46,5 +46,9 @@ jobs:
           plugin_languages: ${{ secrets.METRICS_TOKEN && 'yes' || 'no' }}
           plugin_languages_limit: 6
           plugin_languages_details: percentage
-          plugin_topics: ${{ secrets.METRICS_TOKEN && 'yes' || 'no' }}
+          plugin_topics: no
           plugin_topics_limit: 12
+          plugin_lines: ${{ secrets.METRICS_TOKEN && 'yes' || 'no' }}
+          plugin_lines_sections: repositories
+          plugin_lines_repositories_limit: 3
+          plugin_lines_delay: 10
