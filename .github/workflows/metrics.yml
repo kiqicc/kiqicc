@@ -12,13 +12,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Require a classic token with no scopes
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: |
+          node <<'NODE'
+          async function verify() {
+            const token = process.env.METRICS_TOKEN || ''
+            if (!token.startsWith('ghp_')) throw Error('Expected a classic PAT')
+            const response = await fetch('https://api.github.com/user', {
+              headers: {Authorization: 'Bearer ' + token}, redirect: 'error'
+            })
+            if (!response.ok) throw Error('Token validation failed')
+            if (response.headers.get('x-oauth-scopes') !== '') throw Error('Expected an explicit empty OAuth scope list')
+            if ((await response.json()).login !== 'kiqicc') throw Error('Account mismatch')
+            console.log('Verified classic token with zero scopes')
+          }
+          verify().catch(e => {console.error(e.message); process.exit(1)})
+          NODE
       - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
         with:
           user: kiqicc
-          token: ${{ github.token }}
+          token: ${{ secrets.METRICS_TOKEN }}
           filename: github-metrics.svg
           base: header, activity, community
-          plugin_isocalendar: no
+          plugin_isocalendar: yes
           plugin_isocalendar_duration: full-year
           config_timezone: Asia/Shanghai
           config_order: introduction, base.header, base.repositories, base.activity+community, isocalendar, habits, lines
@@ -31,20 +49,24 @@ jobs:
       - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
         with:
           user: kiqicc
-          token: ${{ github.token }}
+          token: ${{ secrets.METRICS_TOKEN }}
           filename: repositories.svg
           base: ""
-          config_order: achievements, followup, isocalendar, notable, languages, topics
-          plugin_isocalendar: yes
+          config_order: achievements, followup, isocalendar, notable, languages, lines, topics
+          plugin_isocalendar: no
           plugin_isocalendar_duration: full-year
           plugin_achievements: no
           plugin_achievements_display: compact
           plugin_followup: yes
           plugin_followup_sections: user
-          plugin_notable: no
+          plugin_notable: yes
           plugin_notable_repositories: yes
-          plugin_languages: no
+          plugin_languages: yes
           plugin_languages_limit: 6
           plugin_languages_details: percentage
           plugin_topics: no
           plugin_topics_limit: 12
+          plugin_lines: yes
+          plugin_lines_sections: repositories
+          plugin_lines_repositories_limit: 3
+          plugin_lines_delay: 10
